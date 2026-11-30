@@ -137,7 +137,12 @@ const THEME_VARS = {
   dark:  "--white:#0F1A2E;--surface:#0A1324;--ink:#F1F5F9;--body:#C4CFDE;--muted:#8193AB;--border:#22324A;--sky50:rgba(14,165,233,.12);--sky100:rgba(56,189,248,.28);--nav:rgba(10,19,36,.88);",
 };
 
-const BLOG_IMGS = ["blog-transformation","blog-kpi","blog-paiement","blog-monitoring"];
+const BLOG_IMGS  = ["blog-transformation","blog-kpi","blog-paiement","blog-monitoring"];
+// Adresse de chaque article : https://…/#article-<slug> (lien partageable)
+const BLOG_SLUGS = ["transformation-digitale-pme","kpi-quitter-excel","mobile-money-cameroun","docker-grafana-serveurs"];
+const BLOG_BG    = ["linear-gradient(135deg,#E0F2FE,#BAE6FD)","linear-gradient(135deg,#ECFEFF,#CFFAFE)","linear-gradient(135deg,#F0FDF4,#DCFCE7)","linear-gradient(135deg,#EEF2FF,#E0E7FF)"];
+// Temps de lecture réel : environ 200 mots par minute
+const readMin = (p) => Math.max(1, Math.round([p.excerpt, ...p.body].join(" ").split(/\s+/).length / 200));
 const TIP_ICONS = [FileSpreadsheet, DatabaseBackup, Smartphone, Activity, Workflow, Lock];
 
 /* ============================ TRANSLATIONS ============================ */
@@ -408,14 +413,19 @@ const TR = {
     blog_close: "Fermer",
     blog_by: "Par l'équipe HellooTech",
     blog_min: "min de lecture",
+    blog_all: "Tous",
+    blog_share: "Partager",
+    blog_copy: "Copier le lien",
+    blog_copied: "Lien copié",
+    blog_next: "Article suivant",
     posts: [
-      { cat:"Transformation digitale", date:"18 nov. 2026", min:6, title:"Transformation digitale : par où commencer quand on est une PME ?", excerpt:"Pas besoin de tout changer d'un coup. Les entreprises qui réussissent commencent par un seul processus, celui qui coûte le plus cher au quotidien.",
+      { cat:"Transformation digitale", date:"18 nov. 2026", title:"Transformation digitale : par où commencer quand on est une PME ?", excerpt:"Pas besoin de tout changer d'un coup. Les entreprises qui réussissent commencent par un seul processus, celui qui coûte le plus cher au quotidien.",
         body:["La transformation digitale fait peur parce qu'on l'imagine comme un grand chantier. En réalité, les projets qui réussissent commencent petit : un seul processus, bien choisi, qui fait perdre du temps ou de l'argent chaque jour.","Première étape : cartographier. Qui fait quoi, avec quel outil, et où les informations se perdent-elles ? Cette cartographie révèle presque toujours une saisie en double, un fichier Excel central fragile ou une validation qui se fait par e-mail.","Deuxième étape : automatiser ce point précis, mesurer le gain, puis passer au suivant. C'est exactement ce que nous avons fait avec KPIFlow : on a commencé par le suivi des KPI d'un département, avant de l'étendre à toute l'entreprise.","Enfin, formez vos équipes. Un outil que personne n'utilise ne transforme rien. La documentation et l'accompagnement font partie du projet, pas d'un service en option."] },
-      { cat:"Data", date:"4 nov. 2026", min:4, title:"KPI : pourquoi il est temps de quitter Excel", excerpt:"Versions multiples, formules cassées, aucune traçabilité : Excel atteint vite ses limites dès que plusieurs départements suivent leurs indicateurs.",
+      { cat:"Data", date:"4 nov. 2026", title:"KPI : pourquoi il est temps de quitter Excel", excerpt:"Versions multiples, formules cassées, aucune traçabilité : Excel atteint vite ses limites dès que plusieurs départements suivent leurs indicateurs.",
         body:["Excel est un excellent outil personnel, mais un mauvais système de suivi collectif. Dès que plusieurs personnes modifient le même fichier, les versions se multiplient et personne ne sait laquelle est la bonne.","Une plateforme dédiée apporte ce qu'Excel ne sait pas faire : des droits par rôle, un historique de chaque modification, des calculs verrouillés et une validation à plusieurs niveaux.","Résultat : la direction consulte des chiffres fiables en temps réel, au lieu d'attendre la consolidation de fin de mois."] },
-      { cat:"E-commerce", date:"21 oct. 2026", min:5, title:"Mobile money : vendre en ligne au Cameroun", excerpt:"MTN MoMo, Orange Money, carte bancaire ou commande WhatsApp : comment proposer le bon moyen de paiement sans perdre de ventes.",
+      { cat:"E-commerce", date:"21 oct. 2026", title:"Mobile money : vendre en ligne au Cameroun", excerpt:"MTN MoMo, Orange Money, carte bancaire ou commande WhatsApp : comment proposer le bon moyen de paiement sans perdre de ventes.",
         body:["Une boutique en ligne qui n'accepte que la carte bancaire perd une grande partie de ses clients au Cameroun. Le mobile money est le réflexe de paiement de la majorité des acheteurs.","Des agrégateurs comme Notchpay ou Flutterwave permettent d'accepter MTN MoMo, Orange Money et la carte avec une seule intégration, et de confirmer chaque paiement en temps réel.","Sur cocosecret.shop, nous avons ajouté une option hybride : le client peut payer en ligne ou finaliser sa commande sur WhatsApp. Chacun choisit le parcours qui le rassure."] },
-      { cat:"Infrastructure", date:"7 oct. 2026", min:5, title:"Docker et Grafana : garder ses serveurs sous contrôle", excerpt:"Conteneuriser ses applications et superviser ses serveurs, c'est savoir qu'il y a un problème avant que vos utilisateurs ne vous appellent.",
+      { cat:"Infrastructure", date:"7 oct. 2026", title:"Docker et Grafana : garder ses serveurs sous contrôle", excerpt:"Conteneuriser ses applications et superviser ses serveurs, c'est savoir qu'il y a un problème avant que vos utilisateurs ne vous appellent.",
         body:["Docker isole chaque application dans un conteneur : les mises à jour deviennent reproductibles et un retour en arrière prend quelques secondes.","Grafana affiche en direct l'état des serveurs, des conteneurs, de la bande passante et du débit. Des alertes préviennent l'équipe dès qu'un seuil est dépassé.","Chez BEETLE, le serveur de KPIFlow et ses conteneurs sont supervisés ainsi. Chaque mise à jour passe par un script qui sauvegarde la base, récupère le code et reconstruit les conteneurs."] },
     ],
   },
@@ -686,14 +696,19 @@ const TR = {
     blog_close: "Close",
     blog_by: "By the HellooTech team",
     blog_min: "min read",
+    blog_all: "All",
+    blog_share: "Share",
+    blog_copy: "Copy link",
+    blog_copied: "Link copied",
+    blog_next: "Next article",
     posts: [
-      { cat:"Digital transformation", date:"Nov 18, 2026", min:6, title:"Digital transformation: where should an SME start?", excerpt:"No need to change everything at once. Successful companies start with a single process, the one that costs them the most every day.",
+      { cat:"Digital transformation", date:"Nov 18, 2026", title:"Digital transformation: where should an SME start?", excerpt:"No need to change everything at once. Successful companies start with a single process, the one that costs them the most every day.",
         body:["Digital transformation sounds scary because we picture it as a huge project. In reality, successful projects start small: a single, well-chosen process that wastes time or money every day.","Step one: map it. Who does what, with which tool, and where does information get lost? This mapping almost always reveals double entry, a fragile central Excel file or approvals done by e-mail.","Step two: automate that specific point, measure the gain, then move to the next one. That's exactly what we did with KPIFlow: we started with one department's KPI tracking before extending it company-wide.","Finally, train your teams. A tool nobody uses transforms nothing. Documentation and support are part of the project, not an optional extra."] },
-      { cat:"Data", date:"Nov 4, 2026", min:4, title:"KPIs: why it's time to leave Excel", excerpt:"Multiple versions, broken formulas, no traceability: Excel quickly hits its limits once several departments track their indicators.",
+      { cat:"Data", date:"Nov 4, 2026", title:"KPIs: why it's time to leave Excel", excerpt:"Multiple versions, broken formulas, no traceability: Excel quickly hits its limits once several departments track their indicators.",
         body:["Excel is a great personal tool but a poor shared tracking system. As soon as several people edit the same file, versions multiply and nobody knows which one is right.","A dedicated platform brings what Excel can't: role-based rights, a history of every change, locked calculations and multi-level validation.","The result: management reads reliable figures in real time, instead of waiting for the end-of-month consolidation."] },
-      { cat:"E-commerce", date:"Oct 21, 2026", min:5, title:"Mobile money: selling online in Cameroon", excerpt:"MTN MoMo, Orange Money, bank card or WhatsApp ordering: how to offer the right payment method without losing sales.",
+      { cat:"E-commerce", date:"Oct 21, 2026", title:"Mobile money: selling online in Cameroon", excerpt:"MTN MoMo, Orange Money, bank card or WhatsApp ordering: how to offer the right payment method without losing sales.",
         body:["An online shop that only accepts bank cards loses a large share of its customers in Cameroon. Mobile money is the default payment habit of most buyers.","Aggregators such as Notchpay or Flutterwave accept MTN MoMo, Orange Money and cards through a single integration, and confirm every payment in real time.","On cocosecret.shop we added a hybrid option: customers can pay online or finish their order on WhatsApp. Everyone picks the path they trust."] },
-      { cat:"Infrastructure", date:"Oct 7, 2026", min:5, title:"Docker and Grafana: keeping your servers under control", excerpt:"Containerising your apps and monitoring your servers means knowing about a problem before your users call you.",
+      { cat:"Infrastructure", date:"Oct 7, 2026", title:"Docker and Grafana: keeping your servers under control", excerpt:"Containerising your apps and monitoring your servers means knowing about a problem before your users call you.",
         body:["Docker isolates each application in a container: updates become reproducible and rolling back takes seconds.","Grafana shows the live state of servers, containers, bandwidth and throughput. Alerts warn the team as soon as a threshold is crossed.","At BEETLE, the KPIFlow server and its containers are monitored this way. Every update goes through a script that backs up the database, pulls the code and rebuilds the containers."] },
     ],
   },
@@ -801,6 +816,7 @@ html{scroll-behavior:smooth;}
 .partner:hover{filter:none;opacity:1;transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,18,32,.08);}
 .partner img{display:block;width:auto;object-fit:contain;}
 .h-root.dark .partner{opacity:.9;border-color:transparent;}
+.h-root.dark .illu{background:#EEF5FB;border-radius:24px;}
 
 /* Boutons de la barre de navigation */
 .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid ${BORDER};background:${SURFACE};color:${INK};display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
@@ -897,6 +913,7 @@ html{scroll-behavior:smooth;}
   .pillg h3{font-size:.9rem !important;}
   .pillg p{font-size:.78rem !important;}
   .about-badge{left:10px !important;top:12px !important;}
+  .nav-logo{height:36px !important;}
   .t-ctrl{justify-content:center;}
   .foot-grid{grid-template-columns:1fr !important;}
   .cmp-head{display:none !important;}
@@ -1019,6 +1036,8 @@ export default function HellooTech() {
   const [svcOpen, setSvcOpen]   = useState(false);
   const [resOpen, setResOpen]   = useState(false);
   const [post, setPost]         = useState(null);
+  const [blogCat, setBlogCat]   = useState("all");
+  const [copied, setCopied]     = useState(false);
   const [theme, setTheme]       = useState(() => {
     try { const t = localStorage.getItem("ht-theme"); if (t === "dark" || t === "light") return t; } catch { /* stockage indisponible */ }
     return "light";
@@ -1039,6 +1058,13 @@ export default function HellooTech() {
   const changeLang = (l) => { setLang(l); setTIdx(0); setFilter("all"); setFaqOpen(0); };
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
+  // Ouvre directement un article quand on arrive par son lien (#article-…)
+  useEffect(() => {
+    const m = window.location.hash.match(/^#article-(.+)$/);
+    const i = m ? BLOG_SLUGS.indexOf(m[1]) : -1;
+    if (i >= 0) setPost(i);
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem("ht-theme", theme); } catch { /* stockage indisponible */ }
@@ -1093,12 +1119,23 @@ export default function HellooTech() {
   // Fermer la fenêtre de devis avec Échap
   useEffect(() => {
     if (!showForm && post === null) return;
-    const onKey = (e) => { if (e.key === "Escape") { closeForm(); setPost(null); } };
+    const onKey = (e) => { if (e.key === "Escape") { closeForm(); if (post !== null) closePost(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [showForm, post]);
 
   const go = (id) => { document.getElementById(id)?.scrollIntoView({ behavior:"smooth" }); setMenu(false); setSvcOpen(false); setResOpen(false); };
+  const openPost = (i) => {
+    setPost(i); setCopied(false);
+    try { history.replaceState(null, "", `#article-${BLOG_SLUGS[i]}`); } catch { /* navigation sans historique */ }
+  };
+  const closePost = () => {
+    setPost(null);
+    try { history.replaceState(null, "", "#blog"); } catch { /* navigation sans historique */ }
+  };
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* presse-papiers indisponible */ }
+  };
   const ThemeIcon = theme === "dark" ? Sun : Moon;
   const toggleTheme = () => setTheme(t => (t === "dark" ? "light" : "dark"));
   const t0 = tr.testimonials[tIdx];
@@ -1115,8 +1152,7 @@ export default function HellooTech() {
       <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:100,background:scrolled?"var(--nav)":"transparent",backdropFilter:scrolled?"blur(16px)":"none",borderBottom:`1px solid ${scrolled?BORDER:"transparent"}`,transition:"all .3s ease"}}>
         <div style={{maxWidth:1200,margin:"0 auto",padding:"0 24px",height:68,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
           <button onClick={()=>go("top")} aria-label="HellooTech" style={{display:"flex",alignItems:"center",gap:11,cursor:"pointer",background:"none",border:"none",padding:0}}>
-            <div style={{width:36,height:36,borderRadius:10,background:SKY,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Sora",fontWeight:700,fontSize:18,color:"#fff"}}>H</div>
-            <span style={{fontFamily:"Sora",fontSize:20,fontWeight:700,color:INK}}>Helloo<span style={{color:SKY}}>Tech</span></span>
+            <img src={theme==="dark" ? "/brand/logo-sombre-nav.svg" : "/brand/logo-couleur-nav.svg"} alt="HellooTech" width="164" height="48" className="nav-logo" style={{height:42,width:"auto",display:"block"}}/>
           </button>
 
           <div className="nd" style={{display:"flex",gap:26,alignItems:"center"}}>
@@ -1685,18 +1721,25 @@ export default function HellooTech() {
             <SectionHead eyebrow={tr.blog_eyebrow} title={tr.blog_h2} desc={tr.blog_desc} align="left" mb={0}/>
             <div className="faq-illu" style={{maxWidth:260,justifySelf:"end"}}><Illu name="blog"/></div>
           </div>
+          <div className="filters" style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:28}}>
+            {["all", ...new Set(tr.posts.map(p => p.cat))].map(c => (
+              <button key={c} aria-pressed={blogCat===c} className={`filt ${blogCat===c?"on":""}`} onClick={()=>setBlogCat(c)}>{c==="all" ? tr.blog_all : c}</button>
+            ))}
+          </div>
           {(() => {
-            const BG = ["linear-gradient(135deg,#E0F2FE,#BAE6FD)","linear-gradient(135deg,#ECFEFF,#CFFAFE)","linear-gradient(135deg,#F0FDF4,#DCFCE7)","linear-gradient(135deg,#EEF2FF,#E0E7FF)"];
+            const BG = BLOG_BG;
             const meta = (p) => (
               <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",fontSize:12.5,color:MUTED}}>
                 <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Calendar size={13}/> {p.date}</span>
-                <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Clock size={13}/> {p.min} {tr.blog_min}</span>
+                <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Clock size={13}/> {readMin(p)} {tr.blog_min}</span>
               </div>
             );
-            const [first, ...rest] = tr.posts;
+            const [first, ...others] = tr.posts;
+            const showFeat = blogCat === "all";
+            const rest = showFeat ? others : tr.posts.filter(p => p.cat === blogCat);
             return (
               <>
-                <button className="b-card blog-feat reveal" onClick={()=>setPost(0)} style={{display:"grid",gridTemplateColumns:"1.05fr 1fr",marginBottom:22}}>
+                {showFeat && <button className="b-card blog-feat reveal" onClick={()=>openPost(0)} style={{display:"grid",gridTemplateColumns:"1.05fr 1fr",marginBottom:22}}>
                   <div className="b-cover" style={{background:BG[0],minHeight:300}}>
                     <span className="b-badge">{tr.blog_featured} · {first.cat}</span>
                     <img src={`/illustrations/${BLOG_IMGS[0]}.svg`} alt="" loading="lazy" style={{width:"62%"}}/>
@@ -1705,18 +1748,18 @@ export default function HellooTech() {
                     <h3 style={{fontSize:"1.55rem",fontWeight:700,lineHeight:1.3}}>{first.title}</h3>
                     <p style={{fontSize:".98rem",lineHeight:1.75,color:BODY}}>{first.excerpt}</p>
                     <div style={{display:"flex",alignItems:"center",gap:10,fontSize:12.5,color:MUTED}}>
-                      <span style={{width:26,height:26,borderRadius:8,background:SKY,color:"#fff",display:"inline-flex",alignItems:"center",justifyContent:"center",fontFamily:"Sora",fontWeight:700,fontSize:12}}>H</span>
+                      <img src="/brand/icone-180.png" alt="" width="26" height="26" style={{width:26,height:26,borderRadius:7}}/>
                       {tr.blog_by}
                     </div>
                     {meta(first)}
                     <span style={{display:"inline-flex",alignItems:"center",gap:6,fontFamily:"Sora",fontWeight:600,fontSize:14,color:SKY_D,marginTop:4}}>{tr.blog_read} <ArrowRight size={16}/></span>
                   </div>
-                </button>
+                </button>}
                 <div className="bg3" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:20}}>
                   {rest.map((p,k)=>{
-                    const i = k + 1;
+                    const i = tr.posts.indexOf(p);
                     return (
-                      <button key={i} className="b-card reveal" onClick={()=>setPost(i)} style={{transitionDelay:`${k*0.1}s`}}>
+                      <button key={i} className="b-card reveal in" onClick={()=>openPost(i)} style={{transitionDelay:`${k*0.1}s`}}>
                         <div className="b-cover" style={{background:BG[i],height:190}}>
                           <span className="b-badge">{p.cat}</span>
                           <img src={`/illustrations/${BLOG_IMGS[i]}.svg`} alt="" loading="lazy" style={{width:"58%"}}/>
@@ -1803,10 +1846,7 @@ export default function HellooTech() {
         <div style={{maxWidth:1200,margin:"0 auto"}}>
           <div className="foot-grid" style={{display:"grid",gridTemplateColumns:"1.6fr 1fr 1fr 1.2fr",gap:40,paddingBottom:44,borderBottom:"1px solid rgba(255,255,255,.1)"}}>
             <div>
-              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:18}}>
-                <div style={{width:34,height:34,borderRadius:9,background:SKY,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Sora",fontWeight:700,fontSize:16,color:"#fff"}}>H</div>
-                <span style={{fontFamily:"Sora",fontSize:19,fontWeight:700,color:"#fff"}}>Helloo<span style={{color:SKY_L}}>Tech</span></span>
-              </div>
+              <img src="/brand/logo-sombre.svg" alt="HellooTech — One World, One Tech, One Helloo." width="218" height="64" loading="lazy" style={{height:64,width:"auto",display:"block",marginBottom:18}}/>
               <p style={{fontSize:14,lineHeight:1.7,maxWidth:280,marginBottom:20}}>{tr.foot_tagline}</p>
               <div style={{display:"flex",gap:10}}>
                 {[[Linkedin,LINKEDIN,"LinkedIn"],[Github,GITHUB,"GitHub"],[MessageCircle,WA,"WhatsApp"]].map(([Ic,href,label])=>(
@@ -1858,22 +1898,39 @@ export default function HellooTech() {
       {post !== null && (() => {
         const p = tr.posts[post];
         return (
-          <div className="modal-ov" onClick={e=>{if(e.target===e.currentTarget) setPost(null);}}>
+          <div className="modal-ov" onClick={e=>{if(e.target===e.currentTarget) closePost();}}>
             <article className="modal-box" role="dialog" aria-modal="true" aria-labelledby="post-title" style={{maxWidth:720,padding:0}}>
-              <div className="b-cover" style={{background:"linear-gradient(135deg,#E0F2FE,#BAE6FD)",height:220}}>
+              <div className="b-cover" style={{background:BLOG_BG[post],height:220}}>
                 <span className="b-badge">{p.cat}</span>
                 <img src={`/illustrations/${BLOG_IMGS[post]}.svg`} alt="" style={{width:"auto",height:"92%"}}/>
-                <button onClick={()=>setPost(null)} aria-label={tr.blog_close} style={{position:"absolute",top:12,right:12,width:36,height:36,borderRadius:10,border:"none",background:"rgba(255,255,255,.92)",color:NAVY,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button>
+                <button onClick={closePost} aria-label={tr.blog_close} style={{position:"absolute",top:12,right:12,width:36,height:36,borderRadius:10,border:"none",background:"rgba(255,255,255,.92)",color:NAVY,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}><X size={18}/></button>
               </div>
               <div style={{padding:"28px 32px 32px"}}>
                 <div style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:12.5,color:MUTED,marginBottom:12}}>
                   <span>{tr.blog_by}</span>
                   <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Calendar size={13}/> {p.date}</span>
-                  <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Clock size={13}/> {p.min} {tr.blog_min}</span>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:5}}><Clock size={13}/> {readMin(p)} {tr.blog_min}</span>
                 </div>
                 <h2 id="post-title" style={{fontSize:"1.6rem",fontWeight:700,lineHeight:1.3,marginBottom:18}}>{p.title}</h2>
                 {p.body.map((para,k)=> <p key={k} style={{fontSize:"1rem",lineHeight:1.8,marginBottom:14}}>{para}</p>)}
-                <button onClick={()=>{setPost(null);setShowForm(true);}} className="btn-p" style={{marginTop:10}}>{tr.why_cta} <ArrowRight size={16}/></button>
+                <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",padding:"16px 0",margin:"8px 0 18px",borderTop:`1px solid ${BORDER}`,borderBottom:`1px solid ${BORDER}`}}>
+                  <span style={{fontFamily:"Sora",fontWeight:600,fontSize:13,color:INK,marginRight:4}}>{tr.blog_share}</span>
+                  <a className="icon-btn" href={`https://wa.me/?text=${encodeURIComponent(p.title + " " + window.location.href)}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={16}/></a>
+                  <a className="icon-btn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16}/></a>
+                  <button className="icon-btn" onClick={copyLink} style={{width:"auto",padding:"0 12px",gap:6,fontFamily:"Sora",fontSize:12.5,fontWeight:600}}>
+                    {copied ? <><Check size={15}/> {tr.blog_copied}</> : tr.blog_copy}
+                  </button>
+                </div>
+                <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"center",justifyContent:"space-between"}}>
+                  <button onClick={()=>{closePost();setShowForm(true);}} className="btn-p">{tr.why_cta} <ArrowRight size={16}/></button>
+                  <button onClick={()=>{ openPost((post + 1) % tr.posts.length); document.querySelector(".modal-ov")?.scrollTo?.(0,0); document.querySelector(".modal-box")?.scrollTo?.(0,0); }} className="btn-g" style={{maxWidth:320,textAlign:"left"}}>
+                    <span style={{display:"flex",flexDirection:"column",gap:2}}>
+                      <span style={{fontSize:11,color:MUTED,fontWeight:500}}>{tr.blog_next}</span>
+                      <span style={{fontSize:13,lineHeight:1.35}}>{tr.posts[(post + 1) % tr.posts.length].title}</span>
+                    </span>
+                    <ArrowRight size={16} style={{flexShrink:0}}/>
+                  </button>
+                </div>
               </div>
             </article>
           </div>
